@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <base target="_self">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>B*invest | Cabinet de Gestion de Patrimoine - Simulateur Interactif</title>
+    <meta name="description" content="Simulez votre épargne et estimez votre déduction fiscale avec notre outil interactif de gestion de patrimoine">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: "#000000",
+                        secondary: "#dc2626",
+                        accent: "#16a34a"
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        .slider {
+            background: #e5e7eb;
+            outline: none;
+            height: 6px;
+            border-radius: 8px;
+        }
+        
+        .slider::-webkit-slider-thumb {
+            appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #dc2626;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .slider::-moz-range-thumb {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #dc2626;
+            cursor: pointer;
+            border: 2px solid #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .tmi-btn.active {
+            background-color: #dc2626;
+            color: white;
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-white font-sans">
+    <!-- Header -->
+    <header class="bg-white shadow-sm sticky top-0 z-50">
+        <nav class="container mx-auto px-4 py-4">
+            <div class="flex justify-between items-center">
+              <div></div>  
+              <img src="logo.png" alt="Logo B*invest" style="height: 48px;">
+              </nav>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#" class="text-gray-600 hover:text-secondary transition-colors" onclick="scrollToSection('home')">Accueil</a>
+                    <a href="#" class="text-gray-600 hover:text-secondary transition-colors" onclick="scrollToSection('services')">Services</a>
+                    <a href="#" class="text-gray-600 hover:text-secondary transition-colors" onclick="scrollToSection('about')">À propos</a>
+                    <a href="#" class="text-gray-600 hover:text-secondary transition-colors" onclick="scrollToSection('contact')">Contact</a>
+                </div>
+                <button class="md:hidden text-gray-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </nav>
+    </header>
+
+    <!-- Hero Section -->
+    <section id="home" class="bg-gradient-to-br from-gray-50 to-white py-16 md:py-24">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto text-center mb-12">
+                <h1 class="text-4xl md:text-5xl font-bold text-primary mb-6">
+            Transformez vos intentions en chiffres, vos chiffres en actions.
+        </h1>
+        <p class="text-xl text-gray-600">
+            Simulez, ajustez, et voyez comment votre argent peut travailler pour vous.
+        </p>
+    </div>
+
+    <!-- Simulator -->
+    <div class="max-w-6xl mx-auto bg-white rounded-2xl shadow-xl p-6 md:p-8">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Controls -->
+                <div class="space-y-8">
+                    <!-- Investment Type -->
+                    <div>
+                        <label class="block text-lg font-semibold text-primary mb-4">Type d'investissement</label>
+                        <div class="flex space-x-4">
+                            <button id="monthlyBtn" class="flex-1 py-3 px-4 bg-secondary text-white rounded-lg font-medium transition-all">
+                            Mensuel
+                        </button>
+                        <button id="lumpSumBtn" class="flex-1 py-3 px-4 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all">
+                            Capital
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Amount Slider -->
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <label class="text-lg font-semibold text-primary">Montant à investir</label>
+                            <span id="amountValue" class="text-2xl font-bold text-secondary">100 €</span>
+                        </div>
+                        <input type="range" id="amountSlider" min="100" max="5000" step="50" value="100" 
+                               class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer slider">
+                        <div class="flex justify-between text-sm text-gray-500 mt-1">
+                            <span id="minAmount">100 €</span>
+                            <span id="maxAmount">5 000 €</span>
+                        </div>
+                    </div>
+
+                    <!-- Duration Slider -->
+                    <div>
+                        <div class="flex justify-between items-center mb-2">
+                            <label class="text-lg font-semibold text-primary">Durée de l'investissement</label>
+                                <span id="durationValue" class="text-2xl font-bold text-secondary">5 ans</span>
+                            </div>
+                            <input type="range" id="durationSlider" min="1" max="40" value="5" 
+                                   class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer slider">
+                            <div class="flex justify-between text-sm text-gray-500 mt-1">
+                                <span>1 an</span>
+                                <span>40 ans</span>
+                            </div>
+                        </div>
+
+                        <!-- Rate Slider -->
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <label class="text-lg font-semibold text-primary">Taux de rendement annuel</label>
+                                <span id="rateValue" class="text-2xl font-bold text-secondary">5 %</span>
+                            </div>
+                            <input type="range" id="rateSlider" min="1" max="20" value="5" 
+                                   class="w-full h-3 bg-gray-200 rounded-lg appearance-none cursor-pointer slider">
+                            <div class="flex justify-between text-sm text-gray-500 mt-1">
+                                <span>1 %</span>
+                                <span>20 %</span>
+                        </div>
+                    </div>
+
+                    <!-- TMI Selector -->
+                    <div>
+                        <div class="flex justify-between items-center mb-4">
+                                <label class="text-lg font-semibold text-primary">Tranche marginale d'imposition (TMI)</label>
+                                <span id="tmiValue" class="text-2xl font-bold text-secondary">30 %</span>
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <button class="tmi-btn py-3 px-4 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all" data-tmi="11">
+                                    11 %
+                                </button>
+                                <button class="tmi-btn py-3 px-4 bg-secondary text-white rounded-lg font-medium transition-all active" data-tmi="30">
+                                    30 %
+                                </button>
+                                <button class="tmi-btn py-3 px-4 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all" data-tmi="41">
+                                    41 %
+                                </button>
+                                <button class="tmi-btn py-3 px-4 bg-gray-200 text-gray-700 rounded-lg font-medium transition-all" data-tmi="45">
+                                    45 %
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Results -->
+                    <div class="space-y-6">
+                        <div class="bg-gray-50 rounded-xl p-6">
+                            <h3 class="text-lg font-semibold text-primary mb-4">Résultats de votre simulation</h3>
+                            
+                            <div class="space-y-4">
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Capital final</span>
+                                    <span id="finalCapital" class="text-2xl font-bold text-primary">6 800 €</span>
+                                </div>
+                                
+                                <div class="flex justify-between items-center">
+                                    <span class="text-gray-600">Intérêts générés</span>
+                                    <span id="totalInterest" class="text-xl font-semibold text-accent">+ 800 €</span>
+                                </div>
+                                
+                                <div class="flex justify-between items-center pt-2 border-t">
+                                    <span class="text-gray-600">Gain fiscal par année si objectif retraite</span>
+                                    <span id="taxBenefit" class="text-xl font-semibold text-secondary">+ 360 €</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Chart -->
+                        <div class="bg-white border rounded-xl p-4">
+                            <canvas id="growthChart" height="200"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Educational Section -->
+    <section class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto text-center">
+                <h2 class="text-3xl font-bold text-primary mb-8">De la simulation à la réalité</h2>
+                <div class="prose prose-lg mx-auto text-gray-600">
+                    <p class="text-xl leading-relaxed mb-6">
+                        Ces résultats illustrent le potentiel de votre épargne, mais ils ne deviennent réalité qu'avec une stratégie d'investissement adaptée et un accompagnement professionnel personnalisé.
+                </p>
+                <p class="text-xl leading-relaxed">
+                        Notre cabinet vous aide à transformer ces projections en résultats concrets grâce à une gestion patrimoniale experte et une vision à long terme.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-16 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="max-w-4xl mx-auto">
+                <h2 class="text-3xl font-bold text-primary text-center mb-8">À propos de B*invest</h2>
+                <div class="prose prose-lg mx-auto text-gray-600 text-center">
+                    <p class="text-xl leading-relaxed mb-6">
+                        B*invest est né d'une conviction : la performance patrimoniale durable repose sur une compréhension fine des marchés financiers et une stratégie d'investissement cohérente, adaptée à chaque client.
+                    </p>
+                    <p class="text-xl leading-relaxed mb-6 italic">
+                        "Fort d'une expérience significative en tant que co-responsable du service trading chez un courtier de Bourse international, j'ai développé une expertise approfondie des marchés financiers et des dynamiques qui les animent. Ce parcours m'a permis d'acquérir une vision globale de l'investissement, à la fois stratégique et opérationnelle."
+                    </p>
+                    <p class="text-xl leading-relaxed">
+                        En créant B*invest, j'ai choisi de mettre cette expertise au service d'une approche complète : allier une stratégie patrimoniale personnalisée à une gestion financière rigoureuse, pour transformer le potentiel de chaque épargne en performance réelle.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section id="services" class="py-16 bg-gray-50">
+        <div class="container mx-auto px-4">
+            <h2 class="text-3xl font-bold text-primary text-center mb-12">Nos Services</h2>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-primary mb-2">Stratégie Personnalisée</h3>
+                    <p class="text-gray-600">Des solutions sur mesure, prudentes ou dynamiques selon votre profil et vos objectifs.</p>
+                </div>
+                
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-primary mb-2">Optimisation Fiscale</h3>
+                    <p class="text-gray-600">Diminuez votre imposition tout en construisant une épargne solide pour l'avenir.</p>
+                </div>
+                
+                <div class="text-center p-6">
+                    <div class="w-16 h-16 bg-secondary rounded-full flex items-center justify-center mx-auto mb-4">
+                        <svg class="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                        </svg>
+                    </div>
+                    <h3 class="text-lg font-semibold text-primary mb-2">Suivi Continu</h3>
+                    <p class="text-gray-600">Un accompagnement régulier pour ajuster votre stratégie</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="contact" class="bg-primary text-white py-12">
+        <div class="container mx-auto px-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div>
+                    <h3 class="text-xl font-bold mb-4">B*invest</h3>
+                    <p class="text-gray-300 mb-4">L'expertise des marchés au service de votre patrimoine</p>
+                </div>
+                <div>
+                    <h3 class="text-lg font-semibold mb-4">Contact</h3>
+                    <p class="text-gray-300">b.binvest@hotmail.com</p>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-8 pt-8">
+                <div class="text-center text-gray-300">
+                    <p class="text-sm mb-2">B*invest est immatriculé à l'Orias sous le n°24005334, en qualité de Courtier d'assurance ou de réassurance (COA) et Conseiller en investissements financiers (CIF). B*invest est membre de l'association nationale ANACOFI CIF et de l'ANACOFI Courtage.</p>
+                    <p class="text-sm">&copy; 2024 B*invest. Tous droits réservés.</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Initialize variables
+        let isMonthly = true;
+        let currentAmount = 100;
+        let currentDuration = 5;
+        let currentRate = 5;
+        let currentTMI = 30;
+        let growthChart;
+
+        // DOM Elements
+        const amountSlider = document.getElementById('amountSlider');
+        const amountValue = document.getElementById('amountValue');
+        const minAmount = document.getElementById('minAmount');
+        const maxAmount = document.getElementById('maxAmount');
+        const durationSlider = document.getElementById('durationSlider');
+        const durationValue = document.getElementById('durationValue');
+        const rateSlider = document.getElementById('rateSlider');
+        const rateValue = document.getElementById('rateValue');
+        const tmiValue = document.getElementById('tmiValue');
+        const tmiButtons = document.querySelectorAll('.tmi-btn');
+        const monthlyBtn = document.getElementById('monthlyBtn');
+        const lumpSumBtn = document.getElementById('lumpSumBtn');
+        const finalCapital = document.getElementById('finalCapital');
+        const totalInterest = document.getElementById('totalInterest');
+        const taxBenefit = document.getElementById('taxBenefit');
+
+        // Format currency
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'EUR' }).format(amount);
+        }
+
+        // Calculate investment results
+        function calculateResults() {
+            let finalAmount;
+            let totalInterestAmount;
+            let taxBenefitAmount;
+            
+            if (isMonthly) {
+                // Monthly investment calculation
+                const monthlyRate = currentRate / 100 / 12;
+                const months = currentDuration * 12;
+                finalAmount = currentAmount * ((Math.pow(1 + monthlyRate, months) - 1) / monthlyRate);
+                totalInterestAmount = finalAmount - (currentAmount * months);
+                
+                // Calculate tax benefit: TMI applied to annual investment amount (monthly * 12)
+                const annualInvestment = currentAmount * 12;
+                taxBenefitAmount = annualInvestment * (currentTMI / 100);
+            } else {
+                // Lump sum investment calculation
+                finalAmount = currentAmount * Math.pow(1 + currentRate / 100, currentDuration);
+                totalInterestAmount = finalAmount - currentAmount;
+                
+                // Calculate tax benefit: TMI applied to the invested amount
+                taxBenefitAmount = currentAmount * (currentTMI / 100);
+            }
+
+            // Update display
+            finalCapital.textContent = formatCurrency(finalAmount);
+            totalInterest.textContent = `+ ${formatCurrency(totalInterestAmount)}`;
+            taxBenefit.textContent = `+ ${formatCurrency(taxBenefitAmount)}`;
+
+            // Update chart
+            updateChart(finalAmount, totalInterestAmount);
+        }
+
+        // Update chart
+        function updateChart(finalAmount, totalInterest) {
+            const ctx = document.getElementById('growthChart').getContext('2d');
+            
+            if (growthChart) {
+                growthChart.destroy();
+            }
+
+            const initialAmount = isMonthly ? currentAmount * currentDuration * 12 : currentAmount;
+            const data = {
+                labels: ['Capital initial', 'Intérêts générés'],
+                datasets: [{
+                    data: [initialAmount, totalInterest],
+                    backgroundColor: ['#dc2626', '#16a34a'],
+                    borderWidth: 0
+                }]
+            };
+
+            growthChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: data,
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.parsed;
+                                    return `${label}: ${formatCurrency(value)}`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        // Event Listeners
+        amountSlider.addEventListener('input', function() {
+            currentAmount = parseInt(this.value);
+            amountValue.textContent = formatCurrency(currentAmount);
+            calculateResults();
+        });
+
+        durationSlider.addEventListener('input', function() {
+            currentDuration = parseInt(this.value);
+            durationValue.textContent = `${currentDuration} an${currentDuration > 1 ? 's' : ''}`;
+            calculateResults();
+        });
+
+        rateSlider.addEventListener('input', function() {
+            currentRate = parseInt(this.value);
+            rateValue.textContent = `${currentRate} %`;
+            calculateResults();
+        });
+
+        tmiButtons.forEach(button => {
+            button.addEventListener('click', function() {
+                currentTMI = parseInt(this.getAttribute('data-tmi'));
+                tmiValue.textContent = `${currentTMI} %`;
+                
+                // Update button states
+                tmiButtons.forEach(btn => {
+                    btn.classList.remove('active', 'bg-secondary', 'text-white');
+                    btn.classList.add('bg-gray-200', 'text-gray-700');
+                });
+                this.classList.add('active', 'bg-secondary', 'text-white');
+                this.classList.remove('bg-gray-200', 'text-gray-700');
+                
+                calculateResults();
+            });
+        });
+
+        monthlyBtn.addEventListener('click', function() {
+            isMonthly = true;
+            monthlyBtn.classList.add('bg-secondary', 'text-white');
+            monthlyBtn.classList.remove('bg-gray-200', 'text-gray-700');
+            lumpSumBtn.classList.add('bg-gray-200', 'text-gray-700');
+            lumpSumBtn.classList.remove('bg-secondary', 'text-white');
+            
+            // Update amount slider for monthly investment
+            amountSlider.min = 100;
+            amountSlider.max = 5000;
+            amountSlider.step = 50;
+            amountSlider.value = 100;
+            currentAmount = 100;
+            amountValue.textContent = formatCurrency(currentAmount);
+            minAmount.textContent = '100 €';
+            maxAmount.textContent = '5 000 €';
+            
+            calculateResults();
+        });
+
+        lumpSumBtn.addEventListener('click', function() {
+            isMonthly = false;
+            lumpSumBtn.classList.add('bg-secondary', 'text-white');
+            lumpSumBtn.classList.remove('bg-gray-200', 'text-gray-700');
+            monthlyBtn.classList.add('bg-gray-200', 'text-gray-700');
+            monthlyBtn.classList.remove('bg-secondary', 'text-white');
+            
+            // Update amount slider for lump sum investment
+            amountSlider.min = 1000;
+            amountSlider.max = 500000;
+            amountSlider.step = 1000;
+            amountSlider.value = 1000;
+            currentAmount = 1000;
+            amountValue.textContent = formatCurrency(currentAmount);
+            minAmount.textContent = '1 000 €';
+            maxAmount.textContent = '500 000 €';
+            
+            calculateResults();
+        });
+
+        // Smooth scroll function
+        function scrollToSection(sectionId) {
+            document.getElementById(sectionId).scrollIntoView({ 
+                behavior: 'smooth' 
+            });
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            calculateResults();
+        });
+    </script>
+</body>
+</html>
